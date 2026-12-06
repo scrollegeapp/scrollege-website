@@ -408,13 +408,14 @@ footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
   var stage=document.getElementById('stage'),hint=document.getElementById('hint'),again=document.getElementById('again');
   if(!stage) return;
   var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var FINE=window.matchMedia&&matchMedia('(hover: hover) and (pointer: fine)').matches;
   var S={
     swipe:{bg:'#c6f25a',tag:'INVESTING',t:'Compound Interest',p:'You earn interest on your interest. $1,000 at 7% a year becomes about $1,967 in 10 years.',
       extra:'<span class="cue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span>',
-      label:'Practice post. Drag it up, or press Enter.',hint:'Swipe up for the next post'},
+      label:'Practice post. Drag it up, click it, or press Enter.',hint:FINE?'Click or scroll for the next post':'Swipe up for the next post'},
     hold:{bg:'#ffb38a',tag:'MINDSET',t:"Hick's Law",p:'More options, slower decisions.',
       extra:'<span class="ring" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/></svg></span>',
-      label:'Practice post. Press and hold, or press Enter.',hint:'Now press and hold to go deeper'},
+      label:'Practice post. Press and hold, or press Enter.',hint:FINE?'Now click and hold to go deeper':'Now press and hold to go deeper'},
     done:{bg:'#ffffff',tag:'GO DEEPER',t:"Hick's Law",p:"Every extra choice adds decision time. It's why good apps show fewer buttons, and why Scrollege shows you one post at a time.",
       extra:'',label:"Deeper on Hick's Law",hint:"That's the whole app."}
   };
@@ -426,6 +427,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
     card=stage.querySelector('[role=button]'); hint.textContent=d.hint;
     again.classList.toggle('show',k==='done');
     card.addEventListener('pointerdown',down); card.addEventListener('pointermove',move);
+    card.addEventListener('wheel',function(e){ if(cur==='swipe'&&e.deltaY>8&&!card.classList.contains('fly')){ e.preventDefault(); fly(); } },{passive:false});
     card.addEventListener('pointerup',up); card.addEventListener('pointercancel',up);
     card.addEventListener('pointerleave',function(){ if(cur==='hold') up(); });
     card.addEventListener('contextmenu',function(e){e.preventDefault();});
@@ -438,7 +440,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
   }
   function move(e){ if(cur==='swipe'&&startY!=null){ dy=Math.min(0,e.clientY-startY); card.style.transform='translateY('+dy+'px) rotate('+(dy/40)+'deg)'; } }
   function up(){
-    if(cur==='swipe'&&startY!=null){ startY=null; card.style.transition=''; if(dy<-50) fly(); else card.style.transform=''; }
+    if(cur==='swipe'&&startY!=null){ startY=null; card.style.transition=''; if(dy<-50||Math.abs(dy)<6) fly(); else card.style.transform=''; }
     if(cur==='hold'&&timer){ clearTimeout(timer); timer=null; card.classList.remove('pressing'); }
   }
   again.addEventListener('click',function(){ render('swipe'); card.focus({preventScroll:true}); });
